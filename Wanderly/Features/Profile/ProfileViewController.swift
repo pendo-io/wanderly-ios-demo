@@ -38,7 +38,7 @@ final class ProfileViewController: UITableViewController {
 
     override func viewDidLoad() {
         super.viewDidLoad()
-        self.pageTrackId = "Profile"
+        pendoTrackPage = "profile"
         tableView.register(UITableViewCell.self, forCellReuseIdentifier: "ProfileCell")
         tableView.tableHeaderView = makeHeader()
     }
@@ -93,11 +93,11 @@ final class ProfileViewController: UITableViewController {
         cell.selectionStyle = cell.accessoryView == nil ? .default : .none
         switch row {
         case .about:
-            cell.pendoTag = "View about Wanderly"
+            cell.pendoTrackFeature = nil
         case .signOut:
-            cell.pendoTag = "Sign out"
+            cell.pendoTrackFeature = "sign_out"
         default:
-            cell.pendoTag = nil
+            cell.pendoTrackFeature = nil
         }
         return cell
     }
@@ -106,7 +106,7 @@ final class ProfileViewController: UITableViewController {
         switch row {
         case .notifications:
             let toggle = UISwitch()
-            toggle.pendoTag = "Toggle trip reminders"
+            toggle.pendoTrackFeature = "trip_reminders_toggle"
             toggle.addAction(UIAction { [weak self] action in
                 guard let self, let toggle = action.sender as? UISwitch else { return }
                 ToastView.show(toggle.isOn ? "Reminders on" : "Reminders off", symbol: "bell.fill", in: view)
@@ -114,7 +114,7 @@ final class ProfileViewController: UITableViewController {
             return toggle
         case .darkMode:
             let toggle = UISwitch()
-            toggle.pendoTag = "Toggle dark mode"
+            toggle.pendoTrackFeature = "dark_mode_toggle"
             toggle.isOn = traitCollection.userInterfaceStyle == .dark
             toggle.addAction(UIAction { [weak self] action in
                 guard let toggle = action.sender as? UISwitch else { return }
@@ -137,23 +137,22 @@ final class ProfileViewController: UITableViewController {
 
     private func showAbout() {
         let popup = CardPopupViewController(symbol: "globe.europe.africa.fill", headline: "Wanderly 1.0", message: "A tiny demo app for exploring destinations and planning trips.", buttonTitle: "Close", colors: [Theme.Color.accent, .systemTeal], buttonPendoTag: "Dismiss about popup")
-        popup.pageTrackId = "About Wanderly"
         present(popup, animated: true)
     }
 
     private func confirmSignOut(from cell: UITableViewCell?) {
         let sheet = UIAlertController(title: "Sign out?", message: "Your saved trips will be cleared.", preferredStyle: .actionSheet)
-        sheet.pageTrackId = "Sign Out Confirmation"
+        sheet.pendoTrackPage = "sign_out_confirm"
         let signOutAction = UIAlertAction(title: "Sign out", style: .destructive) { [weak self] _ in
             guard let self else { return }
             tripStore.removeAll()
             ToastView.show("Signed out", symbol: "hand.wave.fill", in: view)
             PendoManager.shared().track("Signed out", properties: nil)
+            PendoManager.shared().pendoTrackEvent("signed_out", properties: nil)
         }
-        signOutAction.pendoTag = "Confirm sign out"
+        signOutAction.pendoTrackFeature = "confirm_sign_out"
         sheet.addAction(signOutAction)
         let cancelAction = UIAlertAction(title: "Cancel", style: .cancel)
-        cancelAction.pendoTag = "Cancel sign out"
         sheet.addAction(cancelAction)
         sheet.popoverPresentationController?.sourceView = cell
         sheet.popoverPresentationController?.sourceRect = cell?.bounds ?? .zero

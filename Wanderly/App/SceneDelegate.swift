@@ -12,7 +12,10 @@ final class SceneDelegate: UIResponder, UIWindowSceneDelegate {
         window.makeKeyAndVisible()
         self.window = window
 
-        PendoManager.shared().setup("eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCJ9.eyJkYXRhY2VudGVyIjoidXMiLCJrZXkiOiJkY2IzNzMyODM4MDgzZjYyYWIzN2FmYzYzZmI4NTBmMzg3NGZjMDVmMzJmZjViMzVjODA5YTg1YzRjYWM5OWUyNDBmZjRjZTVmYTg2ZDhmNTBlNmNkZmRhZTg1YWUyODcwMTYxMThiMGZjY2VmOTMwZjJlNmM0OTk0MjcxZTlkZmJiMmU2NjAwNGMxZDA2NWNmOGNmMWM5MWY2ZDc1ZWE5YWRmMTg1ZGVlODczM2E3MGEzZjYwYTFlMDJlZjczYWEuOWRlNGRkZDM4MDc5NGY3MTA2YzI5ODUzMDM3NTg4ZmUuNDk5ZTBjYjFiMTQ3ZGFmNDc4OWFmNDUyYWIxMGIzNjE3Zjc4OGFhNjIyNjQ1MjJlZWU3NjVkMGIwNjAwZGFmYyJ9.QyKAeUvywokmqmGtPs4ySfUycfPwWFDRwDnhkz76ts_3qTJrjRhvbh-Qiup8tcIp6HJlZO3pNAuNPcao6KooCamO9Ap-prfAZKq3-LF-W-YSqRjFfivtVFkI_ONlMj_zI0NOn-w3to4NuiT0GcQLqStYCdXk9LTG1iYTTk035I0")
+        PendoManager.shared().setDebugMode(true)
+        let options = PendoOptions()
+        options.environmentName = "dev"
+        PendoManager.shared().setup(Bundle.main.object(forInfoDictionaryKey: "PendoAppKey") as? String ?? "", with: options)
 
         PendoManager.shared().startSession(
             UIDevice.current.identifierForVendor?.uuidString ?? "",

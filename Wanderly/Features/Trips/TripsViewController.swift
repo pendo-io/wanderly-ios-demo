@@ -14,10 +14,10 @@ final class TripsViewController: UITableViewController {
 
     override func viewDidLoad() {
         super.viewDidLoad()
-        self.pageTrackId = "Trips"
+        pendoTrackPage = "trips"
         tableView.register(UITableViewCell.self, forCellReuseIdentifier: "TripCell")
         navigationItem.rightBarButtonItem = UIBarButtonItem(title: "Clear", primaryAction: UIAction { [weak self] _ in self?.confirmClearAll() })
-        navigationItem.rightBarButtonItem?.pendoTag = "Clear all trips"
+        navigationItem.rightBarButtonItem?.pendoTrackFeature = "clear_all_trips"
         NotificationCenter.default.addObserver(self, selector: #selector(tripsChanged), name: TripStore.didChangeNotification, object: tripStore)
         render()
     }
@@ -35,17 +35,18 @@ final class TripsViewController: UITableViewController {
 
     private func confirmClearAll() {
         let alert = UIAlertController(title: "Clear all trips?", message: "This removes every saved destination.", preferredStyle: .alert)
-        alert.pageTrackId = "Clear All Confirmation"
+        alert.pendoTrackPage = "clear_trips_confirm"
         let cancelAction = UIAlertAction(title: "Cancel", style: .cancel)
-        cancelAction.pendoTag = "Cancel clear all trips"
         alert.addAction(cancelAction)
         let clearAction = UIAlertAction(title: "Clear", style: .destructive) { [weak self] _ in
             guard let self else { return }
+            let clearedCount = tripStore.trips.count
             tripStore.removeAll()
             ToastView.show("All trips cleared", symbol: "trash.fill", in: view)
             PendoManager.shared().track("All trips cleared", properties: nil)
+            PendoManager.shared().pendoTrackEvent("trips_cleared", properties: ["count": clearedCount])
         }
-        clearAction.pendoTag = "Confirm clear all trips"
+        clearAction.pendoTrackFeature = "confirm_clear_trips"
         alert.addAction(clearAction)
         present(alert, animated: true)
     }
@@ -70,11 +71,13 @@ final class TripsViewController: UITableViewController {
     override func tableView(_ tableView: UITableView, trailingSwipeActionsConfigurationForRowAt indexPath: IndexPath) -> UISwipeActionsConfiguration? {
         let delete = UIContextualAction(style: .destructive, title: "Remove") { [weak self] _, _, completion in
             guard let self else { completion(true); return }
+            let removed = tripStore.trips[indexPath.row]
             tripStore.remove(at: indexPath.row)
             PendoManager.shared().track("Trip removed", properties: nil)
+            PendoManager.shared().pendoTrackEvent("trip_removed", properties: ["destination": removed.name])
             completion(true)
         }
-        delete.pendoTag = "Remove a trip"
+        delete.pendoTrackFeature = "remove_trip"
         delete.image = UIImage(systemName: "trash")
         return UISwipeActionsConfiguration(actions: [delete])
     }

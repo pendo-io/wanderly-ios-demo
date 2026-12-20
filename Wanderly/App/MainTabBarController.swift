@@ -14,18 +14,18 @@ final class MainTabBarController: UITabBarController {
     override func viewDidLoad() {
         super.viewDidLoad()
         viewControllers = [
-            makeTab(DiscoverViewController(tripStore: tripStore), title: "Discover", symbol: "safari", tabPendoTag: "Switch to Discover tab"),
-            makeTab(TripsViewController(tripStore: tripStore), title: "Trips", symbol: "suitcase", tabPendoTag: "Switch to Trips tab"),
-            makeTab(ProfileViewController(tripStore: tripStore), title: "Profile", symbol: "person.crop.circle", tabPendoTag: "Switch to Profile tab")
+            makeTab(DiscoverViewController(tripStore: tripStore), title: "Discover", symbol: "safari", tabPendoTag: "Switch to Discover tab", tabFeature: "tab_discover"),
+            makeTab(TripsViewController(tripStore: tripStore), title: "Trips", symbol: "suitcase", tabPendoTag: "Switch to Trips tab", tabFeature: "tab_trips"),
+            makeTab(ProfileViewController(tripStore: tripStore), title: "Profile", symbol: "person.crop.circle", tabPendoTag: "Switch to Profile tab", tabFeature: "tab_profile")
         ]
     }
 
-    private func makeTab(_ root: UIViewController, title: String, symbol: String, tabPendoTag: String) -> UINavigationController {
+    private func makeTab(_ root: UIViewController, title: String, symbol: String, tabPendoTag: String, tabFeature: String) -> UINavigationController {
         root.title = title
         let navigation = UINavigationController(rootViewController: root)
         navigation.navigationBar.prefersLargeTitles = true
         navigation.tabBarItem = UITabBarItem(title: title, image: UIImage(systemName: symbol), selectedImage: UIImage(systemName: symbol + ".fill"))
-        navigation.tabBarItem.pendoTag = tabPendoTag
+        navigation.tabBarItem.pendoTrackFeature = tabFeature
         return navigation
     }
 }
